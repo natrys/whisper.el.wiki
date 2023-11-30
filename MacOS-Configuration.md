@@ -2,12 +2,23 @@
 
 On MacOS by default whisper.el will likely fail silently, because MacOS won't allow access to the mic unless the app requested it and user grants it explicitly, so ffmpeg is likely getting killed with "abort trap: 6".
 
-As @doctorguile explained in [#12](https://github.com/natrys/whisper.el/issues/12), granting access to microphone resource might be required by adding a row for the particular service and app (Emacs) in the appropriate sqlite database:
+As @doctorguile explained in [#12](https://github.com/natrys/whisper.el/issues/12), granting access to microphone resource might be required by adding a row for the particular service and app (Emacs) in the appropriate sqlite database.
+
+This was tested on MacOS 13.6:
 
 ```sh
 $ cat <<EOF | sqlite3 ~/Library/Application\ Support/com.apple.TCC/TCC.db
 insert into access values  ('kTCCServiceMicrophone','org.gnu.Emacs', 0, 2, 2, 1, null, null, null, 'UNUSED', null, 0, strftime('%s', 'now'));
-select * from access where service = 'kTCCServiceMicrophone' ;
+select * from access where service = 'kTCCServiceMicrophone';
+EOF
+```
+
+On MacOS 14.1.1 it was [reported](https://github.com/natrys/whisper.el/issues/18) that the schema had changed and now requires values for few more columns:
+
+```sh
+$ cat <<EOF | sqlite3 ~/Library/Application\ Support/com.apple.TCC/TCC.db
+insert into access values  ('kTCCServiceMicrophone','org.gnu.Emacs', 0, 2, 2, 1, null, null, null, 'UNUSED', null, 0, strftime('%s', 'now'), null, null, 'UNUSED', 0);
+select * from access where service = 'kTCCServiceMicrophone';
 EOF
 ```
 
