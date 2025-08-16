@@ -1,8 +1,32 @@
 ## Grant Emacs permission to use Mic
 
-On MacOS by default whisper.el will likely fail silently, because MacOS won't allow access to the mic unless the app requested it and user grants it explicitly, so ffmpeg is likely getting killed with "abort trap: 6".
+On MacOS by default whisper.el will likely fail silently, because MacOS won't allow access to the mic unless the app requested it and user grants it explicitly, so ffmpeg is likely getting killed with "abort trap: 6". Some solutions:
 
-As @doctorguile explained in [#12](https://github.com/natrys/whisper.el/issues/12), granting access to microphone resource might be required by adding a row for the particular service and app (Emacs) in the appropriate sqlite database.
+### 1. Add permission in app's `Info.plist`
+
+(solution proposed by @oralokan)
+
+Ensure the following entry exists inside the top-level `<dict>` in the `Info.plist`:
+
+```
+<!-- Microphone access -->
+<key>NSMicrophoneUsageDescription</key>
+<string>Emacs requires permission to access the Microphone.</string>
+```
+
+- If you compile Emacs yourself, append the entry in the template file (`nextstep/templates/Info.plist.in`) and rebuild.
+- If you already have a pre-built Emacs.app, open `Emacs.app/Contents/Info.plist` and append it there.
+
+Note that in the second case, editing `Info.plist` breaks any existing signature; on a locally built/unsigned copy macOS usually still launches the app, but if it refuses then re-sign the app ad-hoc:
+
+```sh
+codesign --force --sign - /Applications/Emacs.app
+```
+For the in-depth tutorial, read the full tutorial by @oralokan in [#36](https://github.com/natrys/whisper.el/issues/36)
+
+### 2. Edit TCC database directly
+
+Alternatively, as @doctorguile explained in [#12](https://github.com/natrys/whisper.el/issues/12), granting access to microphone resource might be done by adding a row for the particular service and app (Emacs) in the appropriate TCC database (sqlite). Note that this approach requires disabling System Integrity Protection (SIP) on macOS, since the TCC database is SIP-protected.
 
 This was tested on MacOS 13.6:
 
