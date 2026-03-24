@@ -22,6 +22,15 @@ Note that in the second case, editing `Info.plist` breaks any existing signature
 ```sh
 codesign --force --sign - /Applications/Emacs.app
 ```
+
+> [!TIP]
+> If you attempt to run the codesign command above but receive a message which
+> says /Applications/Emacs.app: Operation not permitted, this is because newer
+> versions of SIP no longer allow signature changes of apps in the
+> /Applications directory. As a workaround, move the entire Emacs.app directory
+> to another location, like /tmp/Emacs.app, run the codesign command again,
+> then move the re-signed app back into /Applications.
+
 For the in-depth tutorial, read the full tutorial by @oralokan in [#36](https://github.com/natrys/whisper.el/issues/36)
 
 ### 2. Edit TCC database directly
